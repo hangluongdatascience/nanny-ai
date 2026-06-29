@@ -1,0 +1,6 @@
+{
+  "name": "NANNY - Multi-Agent AI Babycare Companion",
+  "description": "A React, LocalStorage, and multi-agent AI babycare companion for new mothers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
