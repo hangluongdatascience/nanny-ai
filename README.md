@@ -1,388 +1,155 @@
-# NANNY — A Multi-Agent AI Babycare Companion for New Mothers 👶
+# NANNY - Multi-Agent AI Babycare Companion
 
-NANNY is a privacy-first AI-powered babycare companion designed for new mothers navigating the first year of raising a newborn.
+NANNY is a privacy-first babycare companion for new mothers during the first year of caring for a baby. It combines practical tracking tools with a multi-agent AI assistant that can reason across growth, sleep, feeding, diapers, nutrition, vaccination, illness history, and clinical notes.
 
-Built from real motherhood experience, NANNY helps parents track growth, feeding, sleep, diaper changes, nutrition, vaccination, illness history, and clinical records — while using a multi-agent AI system to provide contextual insights, reminders, and safety guidance.
+## Problem Statement
 
----
+New mothers often manage many small but important signals at the same time: milk intake, sleep windows, diaper changes, stool color, growth measurements, food reactions, vaccine dates, fever episodes, and medical attachments. These records are fragmented across memory, notebooks, chat messages, photos, and search history.
 
-# Why I Built This
+The result is stressful decision-making at exactly the time when parents are tired, sleep-deprived, and trying to learn scientific babycare quickly.
 
-I am a mother of a 10-month-old baby.
+NANNY addresses this problem by turning everyday babycare records into a local-first, AI-assisted companion that helps parents track, review, and ask contextual questions without replacing pediatric care.
 
-Over the past months, I realized that modern parenting is no longer just instinct. Scientific parenting requires constant learning, tracking, and decision-making.
+## Real Motherhood Motivation
 
-Every day, I found myself asking:
+This project comes from real motherhood experience with a 10-month-old baby.
 
-* Is my baby drinking enough milk?
-* Is this poop color normal?
-* Why is my baby waking up every 2 hours?
-* Is this fever normal after vaccination?
-* Is my baby growing at the right pace?
-* Is this food safe for my baby’s age?
+Every day raised practical questions:
 
-I used Google and AI constantly as my parenting assistant.
+- Is my baby drinking enough milk?
+- Is this stool color normal?
+- Why is my baby waking up every two hours?
+- Is fever after vaccination expected?
+- Is my baby growing within a healthy range?
+- Is this food safe for my baby's age?
 
-But I still had to manually manage:
+The insight behind NANNY is simple: mothers do not only need another tracker. They need an intelligent companion that can remember the details, connect the signals, and respond safely.
 
-* feeding logs
-* sleep records
-* diaper history
-* growth charts
-* food reactions
-* vaccine schedules
-* illness history
-* clinic attachments
+## Solution Overview
 
-And like many mothers, I experienced “mom brain” after giving birth — memory became fragmented and it became difficult to remember everything.
+NANNY provides a React application for recording babycare data locally, plus an Express API layer for Gemini-powered analysis when an API key is configured. The AI system uses an explicit orchestrator-agent pattern:
 
-That was when I realized:
+- `OrchestratorAgent` classifies the user question and chooses relevant specialist agents.
+- Specialist agents analyze one domain at a time: growth, routine, nutrition, health, and development.
+- Tool functions convert stored records into compact summaries that agents can use consistently.
+- `SafetyGuardAgent` audits the final answer and appends medical safety guidance.
+- If Gemini is unavailable, deterministic offline logic keeps the app usable for demos and local testing.
 
-I didn’t need another tracker.
+## Architecture
 
-I needed an intelligent companion.
-
-That’s why I built NANNY.
-
----
-
-# Core Features
-
-## 👶 Baby Profile
-
-* Baby name
-* Gender
-* Date of birth
-* Birth weight
-* Birth height
-* Exact age calculation (years / months / days)
-
----
-
-## 📈 Growth Tracking
-
-Track:
-
-* Weight
-* Height
-* Head circumference
-
-Visualized with growth charts over time.
-
----
-
-## 💤 Routine Tracker
-
-Track:
-
-* Sleep logs
-* Feeding logs
-* Diaper logs
-
-Supports:
-
-* direct breastfeeding
-* bottle feeding
-* wet diaper
-* dirty diaper
-* stool notes
-
-Includes a unified daily timeline.
-
----
-
-## 🥦 Nutrition & Solid Food Tracker
-
-Track:
-
-* food introduction
-* baby reactions
-* food diversity
-
-Includes:
-
-* WHO-inspired food guidance
-* practical food conversion examples
-* food safety rules by age
-
----
-
-## 💉 Vaccination & Health Tracker
-
-Track:
-
-* vaccination records
-* fever reactions
-* follow-up schedules
-* illness history
-* clinic visits
-* clinical attachments
-
-Supports:
-
-* overdue vaccines
-* upcoming vaccines
-* completed vaccines
-
----
-
-## 💾 Backup & Restore
-
-Supports:
-
-* export all data to JSON
-* import from JSON
-* full local reset
-
----
-
-# AI System Architecture
-
-NANNY uses an explicit multi-agent architecture.
-
-```text
-OrchestratorAgent
-├── NutritionAgent
-├── RoutineAgent
-├── GrowthAgent
-├── HealthAgent
-└── SafetyGuardAgent
+```mermaid
+flowchart TD
+    User --> UI
+    UI --> OrchestratorAgent
+    OrchestratorAgent --> NutritionAgent
+    OrchestratorAgent --> RoutineAgent
+    OrchestratorAgent --> GrowthAgent
+    OrchestratorAgent --> HealthAgent
+    NutritionAgent --> ToolLayer
+    RoutineAgent --> ToolLayer
+    GrowthAgent --> ToolLayer
+    HealthAgent --> ToolLayer
+    ToolLayer --> LocalStorage
+    OrchestratorAgent --> SafetyGuardAgent
+    SafetyGuardAgent --> User
 ```
 
----
+## Core Features
 
-## OrchestratorAgent
+- Baby profile: name, gender, date of birth, birth weight, birth height, and exact age calculation.
+- Growth tracking: weight, height, head circumference, and growth chart visualization.
+- Routine tracking: sleep, milk feeding, solid feeding, wet diapers, dirty diapers, stool color, and stool notes.
+- Nutrition tracking: food introduction, food group diversity, food reactions, and age-sensitive food safety checks.
+- Vaccination and health tracking: vaccine records, fever reactions, illness history, clinic visits, medication notes, and attachments.
+- Quick AI Log: natural-language logging such as "Baby drank 150ml at 8am and slept at 8:30am".
+- Backup and restore: export JSON, import JSON, and local reset.
+- Offline/mock agent mode: supports review and demos even without a Gemini key.
 
-Routes all user queries based on intent.
+## AI Agents
 
-Examples:
+| Agent | Responsibility |
+| --- | --- |
+| `OrchestratorAgent` | Routes user questions to one or more specialist agents and coordinates cross-agent responses. |
+| `GrowthAgent` | Reviews weight, height, head circumference, and WHO-style growth guidance. |
+| `RoutineAgent` | Reviews sleep, feeding, diaper patterns, stool signals, and daily routine structure. |
+| `NutritionAgent` | Reviews food introduction, food diversity, allergy signals, and age-sensitive food safety. |
+| `HealthAgent` | Reviews vaccination records, illness history, clinical notes, and fever guidance. |
+| `SafetyGuardAgent` | Adds the final medical safety layer and prevents overconfident pediatric claims. |
 
-* sleep questions
-* feeding questions
-* growth concerns
-* vaccination questions
-* food safety questions
+## Course Concepts Demonstrated
 
-Supports multi-agent collaboration.
+- Multi-agent systems
+- Tool calling
+- Agent skills
+- Security guardrails
+- Deployability
 
----
+## Tech Stack
 
-## Specialized Agents
+- Frontend: React, Vite, TypeScript, TailwindCSS
+- Charts: Recharts
+- Icons: Lucide React
+- AI: Gemini API via `@google/genai`
+- API server: Express
+- Storage: Browser LocalStorage
 
-### NutritionAgent
+Implementation note: UI icons use Lucide React. SVG paths that remain in the growth chart module are chart-rendering primitives, not handwritten UI icons.
 
-Handles:
+## Privacy-First Design
 
-* food logs
-* food reactions
-* food diversity
-* food safety
+NANNY is local-first. Babycare records are stored in the user's browser through LocalStorage. If the browser is closed and reopened on the same device/browser profile, the data remains available unless the user clears browser storage, uses private browsing, or resets the app.
 
----
+When Gemini analysis is enabled, only the context required for the current AI request is sent to the configured Gemini endpoint. The app does not require a hosted database for personal babycare records.
 
-### RoutineAgent
+## Environment Variables
 
-Handles:
-
-* sleep patterns
-* feeding patterns
-* diaper patterns
-
----
-
-### GrowthAgent
-
-Handles:
-
-* weight trends
-* height trends
-* head circumference trends
-
----
-
-### HealthAgent
-
-Handles:
-
-* vaccines
-* illness history
-* clinic notes
-* follow-up visits
-
----
-
-### SafetyGuardAgent
-
-Final safety layer.
-
-Responsibilities:
-
-* detects unsafe food suggestions
-* prevents medical overconfidence
-* injects pediatric disclaimers
-
----
-
-# AI Features
-
-## Quick AI Log
-
-Natural language logging.
-
-Example:
-
-```text
-Bé bú 150ml lúc 8h rồi ngủ lúc 8h30
-```
-
-Automatically extracts structured records and saves them.
-
----
-
-## Cross-Agent Reasoning
-
-Example:
-
-```text
-Bé ăn ít và ngủ kém 2 hôm nay
-```
-
-Triggers:
-
-```text
-Orchestrator → NutritionAgent → RoutineAgent → SafetyGuardAgent
-```
-
----
-
-## Food Safety Guard
-
-Example:
-
-```text
-Bé 8 tháng ăn mật ong được không?
-```
-
-AI detects age-sensitive risks and warns accordingly.
-
----
-
-# Tech Stack
-
-Frontend:
-
-* React
-* Vite
-* TypeScript
-* TailwindCSS
-* Recharts
-* Lucide React
-
-AI:
-
-* Gemini API
-* Structured extraction
-* Multi-agent orchestration
-
-Storage:
-
-* LocalStorage (privacy-first)
-
-Implementation note:
-
-* UI icons use Lucide React. The remaining SVG paths inside the growth module are chart-rendering primitives, not custom handwritten icons.
-
----
-
-# Kaggle Capstone Concepts Demonstrated
-
-This project demonstrates:
-
-✅ Multi-agent systems
-✅ Orchestrator architecture
-✅ Tool calling
-✅ Agent specialization
-✅ Structured output extraction
-✅ Safety guardrails
-✅ Privacy-first design
-✅ Spec-driven modular architecture
-
----
-
-# Local Setup
-
-Clone:
-
-```bash
-git clone https://github.com/YOUR_USERNAME/nanny-ai.git
-cd nanny-ai
-```
-
-Install:
-
-```bash
-npm install
-```
-
-Create a local environment file:
-
-```bash
-cp .env.example .env
-```
-
-Then open `.env` and add your own Gemini API key:
+Create a local `.env` file from `.env.example` and set:
 
 ```env
-GEMINI_API_KEY=your_api_key_here
+GEMINI_API_KEY=
 ```
 
 Important:
 
-* Do not commit or submit your real `.env` file.
-* Only submit `.env.example`.
-* Each reviewer or user should create their own `.env` locally and paste their own API key.
-* If no API key is provided, NANNY can still run in offline/mock agent mode.
+- Do not commit `.env`.
+- Commit `.env.example` only.
+- Each reviewer or user should provide their own Gemini API key.
+- If no key is provided, NANNY still works in offline/mock agent mode.
 
-Run:
+## Local Setup
 
 ```bash
+git clone https://github.com/hangluongdatascience/nanny-ai.git
+cd nanny-ai
+npm install
+cp .env.example .env
 npm run dev
 ```
 
-Build:
+The local app runs through the Express server defined in `server.ts`.
+
+## Build
 
 ```bash
 npm run build
 ```
 
----
+This builds the Vite frontend and bundles the Express server into `dist/server.cjs`.
 
-# Privacy & Safety
-
-NANNY is designed as a local-first babycare companion.
-
-All babycare records remain stored locally unless the user explicitly chooses AI analysis.
-
-Important:
-
-NANNY does NOT diagnose diseases.
-NANNY does NOT replace pediatric consultation.
-NANNY provides educational support only.
-
----
-
-# Demo
-
-Live demo:
-Coming soon
-
-Video demo:
-Coming soon
-
-Deployment note:
+## Deployment Note
 
 This project currently uses an Express API server for Gemini endpoints. For production deployment, use a Node-compatible host or convert `/api/chat` and `/api/quick-log` to serverless functions.
 
----
+## Safety Disclaimer
 
-Built with love, exhaustion, and real motherhood experience 🤍
+NANNY does not diagnose disease, prescribe medication, or replace pediatric consultation. It provides educational support and organization for parents. Parents should contact a pediatrician or local emergency service for urgent symptoms, persistent fever, breathing difficulty, dehydration, severe allergic reactions, or any concerning change in the baby's condition.
+
+## Demo
+
+Live Demo: Coming soon
+
+Video Demo: Coming soon
+
+## License
+
+For Kaggle AI Agents Capstone review and educational demonstration.

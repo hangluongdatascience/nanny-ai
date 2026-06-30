@@ -4,6 +4,8 @@ import { formatBabyProfile } from "../tools/babyTools";
 import { GoogleGenAI } from "@google/genai";
 
 export class HealthAgent {
+  // HealthAgent owns vaccination, fever-reaction, illness, medication, and
+  // clinic-note context. It supports parents without making diagnoses.
   static getPrompt(
     babyInfo: BabyInfo | null,
     vaccinationLogs: VaccinationLog[],
@@ -15,6 +17,8 @@ export class HealthAgent {
     const vacLogs = formatVaccinationLogs(vaccinationLogs, lang);
     const medLogs = formatMedicalLogs(medicalLogs, lang);
 
+    // Prompt context stays scoped to health records so cross-agent answers do
+    // not blur vaccination/medical guidance with unrelated domains.
     return isEn
       ? `[HealthAgent Persona]
 You are a Pediatric Health and Immunization Specialist. Your scope covers baby immunization roadmaps, tracking dose timing, managing post-vaccine reactions (mild fevers, local swelling), summarizing clinical records/medications, and evaluating attached laboratory reports.

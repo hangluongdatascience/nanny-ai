@@ -1,5 +1,8 @@
 import { GrowthLog, BabyInfo } from "../../types";
 
+// Growth tools abstract raw measurement logs into stable summaries that both
+// online prompts and offline agents can consume consistently.
+
 export function getLatestGrowthLog(growthLogs: GrowthLog[]): GrowthLog | null {
   if (!growthLogs || growthLogs.length === 0) return null;
   return [...growthLogs].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];

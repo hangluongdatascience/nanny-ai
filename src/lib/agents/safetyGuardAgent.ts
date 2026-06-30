@@ -1,6 +1,8 @@
 import { GoogleGenAI } from "@google/genai";
 
 export class SafetyGuardAgent {
+  // SafetyGuardAgent is the final layer in every response path. Its role is to
+  // keep pediatric guidance educational, cautious, and clearly non-diagnostic.
   static getDisclaimer(lang: 'vi' | 'en'): string {
     return lang === 'en'
       ? "\n\n*Disclaimer: This analysis is based on standard WHO guidelines for educational purposes only. It is not a clinical diagnosis or medical prescription. Please consult your pediatrician if you observe any warning signs.*"

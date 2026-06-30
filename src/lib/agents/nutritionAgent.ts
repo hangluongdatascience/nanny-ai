@@ -12,7 +12,8 @@ function capitalize(str: string): string {
 export function checkFoodSafety(query: string, babyInfo: BabyInfo | null, lang: 'vi' | 'en'): string | null {
   const norm = query.toLowerCase();
   
-  // Try to extract age from query
+  // Structured extraction: first read an explicit age from the question, then
+  // fall back to the baby profile so age-sensitive food rules can be checked.
   let extractedAge: number | null = null;
   const ageMatch = norm.match(/(\d+)\s*(tháng|thg|month|m\b)/i);
   if (ageMatch) {
@@ -21,11 +22,12 @@ export function checkFoodSafety(query: string, babyInfo: BabyInfo | null, lang: 
     extractedAge = getBabyAgeInMonths(babyInfo.birthDate);
   }
 
-  // If we can't determine age, assume a conservative default of 0 to trigger warnings on all restricted foods
+  // Conservative default: unknown age should trigger restricted-food warnings.
   const ageToCompare = extractedAge !== null ? extractedAge : 0;
 
   for (const rule of foodSafetyRules) {
-    // Check if food name matches (either Vietnamese or English)
+    // Food rules are bilingual so both Vietnamese and English prompts use the
+    // same safety source of truth.
     const isMatchVi = rule.foodNamesVi.some(name => norm.includes(name.toLowerCase()));
     const isMatchEn = rule.foodNamesEn.some(name => norm.includes(name.toLowerCase()));
 
@@ -57,6 +59,8 @@ Mẹ nên trì hoãn đến sau ${rule.minimumAgeMonths} tháng tuổi.
 }
 
 export class NutritionAgent {
+  // NutritionAgent handles weaning, food diversity, allergy signals, and the
+  // first-pass safety screen before Gemini or offline summaries respond.
   static getPrompt(babyInfo: BabyInfo | null, foodLogs: FoodLog[], lang: 'vi' | 'en'): string {
     const isEn = lang === 'en';
     const profile = formatBabyProfile(babyInfo, lang);

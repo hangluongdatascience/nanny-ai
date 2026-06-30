@@ -1,5 +1,8 @@
 import { RoutineLog } from "../../types";
 
+// Routine tools separate filtering/formatting from agent reasoning so sleep,
+// feeding, and diaper records can be reused by multiple response paths.
+
 export function getSleepLogs(routineLogs: RoutineLog[]): RoutineLog[] {
   return (routineLogs || []).filter(r => r.type === 'sleep');
 }

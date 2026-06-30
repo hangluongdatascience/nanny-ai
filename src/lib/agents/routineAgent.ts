@@ -4,6 +4,8 @@ import { formatBabyProfile } from "../tools/babyTools";
 import { GoogleGenAI } from "@google/genai";
 
 export class RoutineAgent {
+  // RoutineAgent focuses on daily rhythms: sleep, feeding timing, diapers, and
+  // stool observations. It receives preformatted summaries from the tool layer.
   static getPrompt(babyInfo: BabyInfo | null, routineLogs: RoutineLog[], lang: 'vi' | 'en'): string {
     const isEn = lang === 'en';
     const profile = formatBabyProfile(babyInfo, lang);
@@ -40,6 +42,8 @@ Hướng dẫn:
     const sleepLogs = getSleepLogs(routineLogs);
     const diaperLogs = getDiaperLogs(routineLogs);
 
+    // The deterministic path is intentionally simple for offline demos and
+    // mirrors the same domain responsibility used by the online agent.
     return isEn
       ? `[RoutineAgent Summary] Routine patterns for ${babyName}:
 - **Sleep**: Tracked ${sleepLogs.length} sleep sessions. Maintaining consolidated sleep is vital for brain development.

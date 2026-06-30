@@ -1,5 +1,8 @@
 import { FoodLog } from "../../types";
 
+// Nutrition tools centralize food-log summaries and allergy filtering so the
+// NutritionAgent can focus on guidance instead of raw record traversal.
+
 export function getSuspectedAllergies(foodLogs: FoodLog[]): FoodLog[] {
   if (!foodLogs) return [];
   return foodLogs.filter(f => f.reaction === "suspect_allergy" || f.reaction === "severe_allergy");

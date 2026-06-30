@@ -4,6 +4,8 @@ import { formatBabyProfile } from "../tools/babyTools";
 import { GoogleGenAI } from "@google/genai";
 
 export class GrowthAgent {
+  // GrowthAgent owns physical measurements and WHO-style trend explanation.
+  // Tool summaries keep raw LocalStorage records out of prompt construction.
   static getPrompt(babyInfo: BabyInfo | null, growthLogs: GrowthLog[], lang: 'vi' | 'en'): string {
     const isEn = lang === 'en';
     const profile = formatBabyProfile(babyInfo, lang);
@@ -52,6 +54,8 @@ Hướng dẫn:
         : `[Phân tích từ GrowthAgent] Hiện tại chưa có dữ liệu cân đo nào của bé ${babyName}. Mẹ hãy thêm các chỉ số cân nặng, chiều cao và vòng đầu định kỳ để hệ thống so sánh trực quan với biểu đồ WHO.`;
     }
 
+    // Offline branches make common suggested questions precise instead of
+    // falling back to a generic growth summary.
     if (asksHeadChart) {
       return isEn
         ? `[GrowthAgent Analysis] Head circumference chart guidance for ${babyName}:

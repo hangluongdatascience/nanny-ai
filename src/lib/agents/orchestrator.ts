@@ -24,7 +24,9 @@ export interface OrchestrationResult {
 
 export class OrchestratorAgent {
   /**
-   * Helper to classify the intent of a message offline using keywords/regex.
+   * Offline routing keeps demos deterministic when Gemini is not configured.
+   * The classifier normalizes Vietnamese accents so suggested prompts and
+   * free-form parent questions can map to the same agent domains.
    */
   static classifyIntentOffline(message: string): string[] {
     const norm = message.toLowerCase();
@@ -42,6 +44,8 @@ export class OrchestratorAgent {
       return phrases.reduce((total, [phrase, weight]) => total + (has(phrase) ? weight : 0), 0);
     };
 
+    // Each score represents a specialist agent domain. A question can route to
+    // multiple agents when it contains signals from more than one babycare area.
     const intentScores = {
       growth: score([
         ["can nang", 3], ["chieu cao", 3], ["vong dau", 3], ["tang truong", 3],
@@ -90,6 +94,8 @@ export class OrchestratorAgent {
       .sort((a, b) => b[1] - a[1])
       .map(([domain]) => domain);
 
+    // Cross-agent collaboration example: low appetite plus poor sleep/crying
+    // should involve both NutritionAgent and RoutineAgent.
     if (has("an it") && (has("ngu kem") || has("quay") || has("khoc"))) {
       if (!robustTargets.includes("nutrition")) robustTargets.push("nutrition");
       if (!robustTargets.includes("routine")) robustTargets.push("routine");
@@ -130,7 +136,9 @@ export class OrchestratorAgent {
   }
 
   /**
-   * Run the complete multi-agent pipeline.
+   * Runs the full multi-agent pipeline: classify intent, execute selected
+   * specialist agents, combine their findings, then pass the result through
+   * SafetyGuardAgent before returning it to the UI.
    */
   static async run(
     aiClient: GoogleGenAI | null,
@@ -142,7 +150,8 @@ export class OrchestratorAgent {
     const isEn = lang === 'en';
     const activeAgents: string[] = ["OrchestratorAgent"];
 
-    // 1. Classification Phase
+    // 1. Classification phase. Gemini is used as the online router when
+    // available; otherwise the local classifier provides stable fallback.
     let targetDomains: string[] = [];
 
     if (aiClient) {
@@ -185,7 +194,8 @@ User Message: "${message}"`;
       targetDomains = [];
     }
 
-    // 2. Execution / Collaboration Phase
+    // 2. Execution/collaboration phase. Only selected specialists run, which
+    // keeps answers focused while still allowing multi-agent synthesis.
     const agentOutputs: string[] = [];
 
     if (aiClient) {
@@ -227,10 +237,11 @@ User question: "${message}"`;
           agentOutputs.push(out.text || "");
         }
 
-        // Combined Collaboration Output
+        // Combined collaboration output becomes the input to the final guardrail.
         const combinedResponse = agentOutputs.join("\n\n---\n\n");
 
-        // 3. Safety Guard Phase
+        // 3. Safety guard phase. The final agent removes overconfident medical
+        // phrasing and ensures a pediatric disclaimer is present.
         activeAgents.push("SafetyGuardAgent");
         const finalSafeResponse = await SafetyGuardAgent.runOnline(aiClient, combinedResponse, lang);
 
@@ -244,7 +255,8 @@ User question: "${message}"`;
       }
     }
 
-    // FALLBACK / OFFLINE MULTI-AGENT PIPELINE
+    // Offline multi-agent pipeline mirrors the online orchestration path so the
+    // capstone demo remains explainable even without an API key.
     if (targetDomains.includes("growth")) {
       activeAgents.push("GrowthAgent");
       agentOutputs.push(GrowthAgent.runOffline(babyInfo, logs.growthLogs, lang, message));

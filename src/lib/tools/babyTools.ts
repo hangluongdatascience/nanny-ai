@@ -1,5 +1,8 @@
 import { BabyInfo } from "../../types";
 
+// Tool helpers keep profile calculations reusable across agents and prevent
+// each prompt from reimplementing LocalStorage data shaping.
+
 /**
  * Calculates baby's age in months based on birthDate.
  */

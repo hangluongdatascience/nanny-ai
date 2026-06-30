@@ -1,5 +1,8 @@
 import { VaccinationLog, MedicalLog } from "../../types";
 
+// Health tools convert vaccine and clinic records into compact context blocks
+// for both Gemini prompts and deterministic offline health summaries.
+
 export function formatVaccinationLogs(vaccinationLogs: VaccinationLog[], lang: 'vi' | 'en' = 'vi'): string {
   if (!vaccinationLogs || vaccinationLogs.length === 0) {
     return lang === 'en' ? "No vaccination entries recorded." : "Chưa có lịch sử tiêm chủng.";
