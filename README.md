@@ -146,9 +146,7 @@ NANNY does not diagnose disease, prescribe medication, or replace pediatric cons
 
 ## Demo
 
-Live Demo: Coming soon
-
-Video Demo: Coming soon
+Video Demo: https://youtu.be/URTvsvARiRs
 
 ## License
 
